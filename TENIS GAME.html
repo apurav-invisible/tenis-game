@@ -1,0 +1,117 @@
+<html>
+    <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>External CSS Example</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<h1>TENIS GAME</h1>
+<canvas id="gameCanvas" width="800" height="500"></canvas>
+>
+<script> 
+ var canvas;
+ var canvasContext;
+ var ballX = 50;
+ var bally =50;
+ var ballSpeedX = 8;
+ var ballSpeedy = 4;
+ var paddle1Y = 250;
+ const paddleHeight = 100;
+ var paddle2Y = 250;
+ var points1 = 0;
+ var points2 = 0;
+
+ function mouse_position(evt){
+        var rect = canvas.getBoundingClientRect();
+        var root = document.documentElement;
+        var mouseX = evt.clientX - rect.left - root.scrollLeft;
+        var mouseY = evt.clientY - rect.top - root.scrollTop;
+        return {
+            x:mouseX,
+            y:mouseY
+        };
+ }
+
+ window.onload = function() {
+    console.log("Page loaded");
+     canvas = document.getElementById('gameCanvas');
+     canvasContext = canvas.getContext('2d');
+     setInterval(function(){
+            moveEverything();
+            drawEverything();
+            AI_movement();
+     }, 1000/30);
+
+        canvas.addEventListener('mousemove',
+            function(evt){
+                var mousePos = mouse_position(evt);
+                paddle1Y = mousePos.y - (paddleHeight/2);
+            });
+
+ };
+ function AI_movement(){
+    var paddle2YCenter = paddle2Y + (paddleHeight/2);
+    if(paddle2YCenter < bally - 35){
+        paddle2Y += 4;
+    }
+    else if(paddle2YCenter > bally + 35){
+        paddle2Y -= 4;
+    }
+ }
+ function ballReset() {
+    ballSpeedX = -ballSpeedX;
+    ballX = canvas.width/2;
+    bally = canvas.height/2;
+ }
+ function moveEverything() {
+     ballX = ballX + ballSpeedX;
+     bally = bally + ballSpeedy;
+
+     if(ballX < 0) {
+            if(bally>paddle1Y && bally < paddle1Y + paddleHeight){
+                ballSpeedX = -ballSpeedX;
+            }
+            else{
+                ballReset();
+                points2++;
+                points1--
+            }
+     }
+     if(ballX > canvas.width) {
+            if(bally>paddle2Y && bally < paddle2Y + paddleHeight){
+                ballSpeedX = -ballSpeedX;
+            }
+            else{
+                ballReset();
+                points1++;
+                points2--;
+            }
+        }
+     if(bally > canvas.height || bally < 0) {
+            ballSpeedy = -ballSpeedy;
+     }
+ }
+ function drawEverything() {
+     // Draw a blackk rectangle
+     canvasContext.fillStyle = 'black';
+     canvasContext.fillRect(0,0, canvas.width, canvas.height);
+        // Draw a white circle
+     canvasContext.fillStyle = 'white';
+     canvasContext.beginPath();
+     canvasContext.arc(ballX, bally, 10, 0, Math.PI*2, true);
+     canvasContext.fill();
+     // draw a left paddle
+     canvasContext.fillStyle = 'white';
+     canvasContext.fillRect(0,paddle1Y,10,paddleHeight);
+     // draw a right paddle
+     canvasContext.fillStyle = 'white';
+     canvasContext.fillRect(790,paddle2Y,10,paddleHeight);
+        // draw the score
+        canvasContext.font = "20px Arial";
+        canvasContext.fillText("YOU: " + points1, 100, 100);
+        canvasContext.fillText("COMPUTER: " + points2, canvas.width - 200, 100);
+
+ }
+
+</script>
+</html>
