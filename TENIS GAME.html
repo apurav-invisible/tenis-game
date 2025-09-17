@@ -70,6 +70,8 @@
      if(ballX < 0) {
             if(bally>paddle1Y && bally < paddle1Y + paddleHeight){
                 ballSpeedX = -ballSpeedX;
+                var deltaY = bally - (paddle1Y + paddleHeight/2);
+                ballSpeedy = deltaY * 0.35;
             }
             else{
                 ballReset();
